@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>澎湖三天兩夜：敲碗出團投票中！</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #00b4d8;
+            --primary-dark: #0077b6;
+            --secondary: #90e0ef;
+            --accent: #ffb703;
+            --danger: #ff4d6d;
+            --bg-grad: linear-gradient(135deg, #03045e 0%, #0077b6 50%, #00b4d8 100%);
+            --glass: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --glass-card: rgba(255, 255, 255, 0.2);
+            --text-light: #ffffff;
+            --text-dark: #212529;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-grad);
+            background-attachment: fixed;
+            color: var(--text-light);
+            min-height: 100vh;
+            padding-bottom: 60px; /* 留給底部導覽列 */
+            overflow-x: hidden;
+        }
+
+        /* 隱藏滾動條但保持功能 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 10px;
+        }
+
+        /* --- 頂部 Hero Banner --- */
+        .hero {
+            position: relative;
+            height: 45vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            letter-spacing: 2px;
+            animation: bounceIn 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            margin-top: 10px;
+            background: rgba(255, 183, 3, 0.85);
+            color: var(--text-dark);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .wave-container {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            line-height: 0;
+        }
+
+        /* --- 手機卡片滑動區塊 (方案) --- */
+        .section-title {
+            padding: 25px 20px 10px 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--accent);
+        }
+
+        /* 橫向滑動容器 */
+        .card-swiper {
+            display: flex;
+            overflow-x: auto;
+            padding: 15px 20px 25px 20px;
+            gap: 20px;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+        }
+
+        .plan-card {
+            flex: 0 0 85vw;
+            max-width: 340px;
+            scroll-snap-align: center;
+            background: var(--glass-card);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .plan-card.active-card {
+            transform: scale(1.02);
+            border-color: var(--secondary);
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent);
+            color: var(--text-dark);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        .card-img {
+            height: 140px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .card-info {
+            padding: 20px;
+        }
+
+        .card-info h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .price-tag {
+            font-size: 1.8rem;
+            color: var(--accent);
+            font-weight: 900;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: baseline;
+        }
+        .price-tag span { font-size: 0.9rem; color: #ddd; margin-left: 5px; font-weight: normal;}
+
+        .spec-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .spec-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+
+        .spec-list i {
+            margin-top: 3px;
+            width: 20px;
+            color: var(--secondary);
+            text-align: center;
+        }
+
+        /* --- 互動投票按鈕群 --- */
+        .vote-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 16px;
+        }
+
+        .vote-btn {
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 10px 5px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .vote-btn:active {
+            transform: scale(0.9);
+        }
+
+        .vote-btn.voted[data-type="love"] { background: var(--danger); }
+        .vote-btn.voted[data-type="fire"] { background: var(--accent); color: var(--text-dark); }
+        .vote-btn.voted[data-type="thumb"] { background: #2a9d8f; }
+
+        .vote-count {
+            font-weight: 700;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* --- 行程時間軸區塊 --- */
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            background: rgba(0,0,0,0.2);
+            margin: 0 20px;
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: #ccc;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--glass-card);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            border: 1px solid var(--glass-border);
+        }
+
+        .timeline-container {
+            padding: 25px 20px;
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .timeline-container.active {
+            display: block;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 35px;
+            margin-bottom: 25px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 24px;
+            bottom: -30px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--secondary), transparent);
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            color: var(--text-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            box-shadow: 0 0 10px var(--accent);
+            z-index: 2;
+        }
+
+        .timeline-content {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 16px;
+        }
+
+        .timeline-time {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .timeline-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .timeline-desc {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            line-height: 1.4;
+        }
+
+        /* --- 預算比較直覺圖表 --- */
+        .chart-box {
+            margin: 0 20px 30px 20px;
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 24px;
+        }
+
+        .chart-item {
+            margin-bottom: 18px;
+        }
+
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.1);
+            height: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bar-a { background: #4ea8de; color: white; }
+        .bar-b { background: #48cae4; color: var(--text-dark); }
+        .bar-c { background: var(--accent); color: var(--text-dark); }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 0.8rem;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        /* --- 底部導覽列 --- */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 65px;
+            background: rgba(3, 4, 94, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            color: #aaa;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.75rem;
+            gap: 4px;
+            transition: color 0.3s;
+        }
+
+        .nav-item.active {
+            color: var(--secondary);
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+        }
+
+        /* --- 動化特效 --- */
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero" id="home">
+        <h1>澎湖。青春召集令</h1>
+        <p><i class="fa-solid fa-compass"></i> 三天兩夜畢旅/團旅方案</p>
+    </div>
+
+    <div id="plans">
+        <div class="section-title">
+            <i class="fa-solid fa-paper-plane"></i>
+            <h2>左右滑動選方案</h2>
+        </div>
+
+        <div class="card-swiper">
+            <div class="plan-card active-card">
+                <span class="card-tag">極省首選</span>
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=500&q=80')"></div>
+                <div class="card-info">
+                    <h2>A. 超省學生版</h2>
+                    <div class="price-tag">$4,500 <span>/ 人起</span></div>
+                    <ul class="spec-list">
+                        <li><i class="fa-solid fa-bullseye"></i> <span><b>適合族群：</b>吃苦耐勞、熱血爆肝研究生</span></li>
+                        <li><i class="fa-solid fa-hotel"></i> <span><b>住宿：</b>高CP值乾淨背包客棧/民宿</span></li>
+                        <li><i class="fa-solid fa-swimmer"></i> <span><b>水上活動：</b>核心夜釣小管 + 陽光阿有浮潛</span></li>
+                        <li><i class="fa-solid fa-utensils"></i> <span><b>美食：</b>馬公文康街早餐一條街、黑糖冰</span></li>
+                        <li><i class="fa-solid fa-star"></i> <span><b>亮點：</b>經典環島（跨海大橋、奎壁山摩西分海）</span></li>
+                    </ul>
+                    <div class="vote-group" data-plan="A">
+                        <button class="vote-btn" data-type="love">
+                            <i class="fa-solid fa-heart"></i><span>想去</span>
+                            <span class="vote-count" id="vote-A-love">0</span>
+                        </button>
+                        <button class="vote-btn" data-type="fire">
+                            <i class="fa-solid fa-fire"></i><span>最想玩</span>
+                            <span class="vote-count" id="vote-A-fire">0</span>
+                        </button>
+                        <button class="vote-btn" data-type="thumb">
+                            <i class="fa-solid fa-thumbs-up"></i><span>可接受</span>
+                            <span class="vote-count" id="vote-A-thumb">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="plan-card">
+                <span class="card-tag">人氣最高</span>
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=500&q=80')"></div>
+                <div class="card-info">
+                    <h2>B. 高CP值版</h2>
+                    <div class="price-tag">$6,800 <span>/ 人起</span></div>
+                    <ul class="spec-list">
+                        <li><i class="fa-solid fa-bullseye"></i> <span><b>適合族群：</b>想玩得舒服又不想花大錢的大學生</span></li>
+                        <li><i class="fa-solid fa-hotel"></i> <span><b>住宿：</b>海景質感民宿（連住兩晚不搬家）</span></li>
+                        <li><i class="fa-solid fa-swimmer"></i> <span><b>水上活動：</b>吉貝島跳島 + 八合一水上活動無限爽玩</span></li>
+                        <li><i class="fa-solid fa-utensils"></i> <span><b>美食：</b>澎湖在地海鮮熱炒、網美仙人掌冰</span></li>
+                        <li><i class="fa-solid fa-star"></i> <span><b>亮點：</b>獨家南方四島+藍洞巡航、追夕陽帆船出海</span></li>
+                    </ul>
+                    <div class="vote-group" data-plan="B">
+                        <button class="vote-btn" data-type="love">
+                            <i class="fa-solid fa-heart"></i><span>想去</span>
+                            <span class="vote-count" id="vote-B-love">0</span>
+                        </button>
+                        <button class="vote-btn" data-type="fire">
+                            <i class="fa-solid fa-fire"></i><span>最想玩</span>
+                            <span class="vote-count" id="vote-B-fire">0</span>
+                        </button>
+                        <button class="vote-btn" data-type="thumb">
+                            <i class="fa-solid fa-thumbs-up"></i><span>可接受</span>
+                            <span class="vote-count" id="vote-B-thumb">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="plan-card">
+                <span class="card-tag">奢華享受</span>
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=500&q=80')"></div>
+                <div class="card-info">
+                    <h2>C. 微豪華版</h2>
+                    <div class="price-tag">$9,500 <span>/ 人起</span></div>
+                    <ul class="spec-list">
+                        <li><i class="fa-solid fa-bullseye"></i> <span><b>適合族群：</b>不缺錢、只想瘋狂拍照發 IG 的網美團</span></li>
+                        <li><i class="fa-solid fa-hotel"></i> <span><b>住宿：</b>澎湖福朋喜來登五星級酒店</span></li>
+                        <li><i class="fa-solid fa-swimmer"></i> <span><b>水上活動：</b>私人遊艇奢華出海、透明 SUP、浮潛</span></li>
+                        <li><i class="fa-solid fa-utensils"></i> <span><b>美食：</b>喜來登海鮮 Buffert、專車BBQ烤肉趴</span></li>
+                        <li><i class="fa-solid fa-star"></i> <span><b>亮點：</b>無邊際泳池、專業攝影隨行拍大片</span></li>
+                    </ul>
+                    <div class="vote-group" data-plan="C">
+                        <button class="vote-btn" data-type="love">
+                            <i class="fa-solid fa-heart"></i><span>想去</span>
+                            <span class="vote-count" id="vote-C-love">0</span>
+                        </button>
+                        <button class="vote-btn" data-type="fire">
+                            <i class="fa-solid fa-fire"></i><span>最想玩</span>
+                            <span class="vote-count" id="vote-C-fire">0</span>
+                        </button>
+                        <button class="vote-btn" data-type="thumb">
+                            <i class="fa-solid fa-thumbs-up"></i><span>可接受</span>
+                            <span class="vote-count" id="vote-C-thumb">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="itinerary">
+        <div class="section-title">
+            <i class="fa-solid fa-calendar-days"></i>
+            <h2>精選推薦行程 (以高CP版為例)</h2>
+        </div>
+
+        <div class="tab-container">
+            <button class="tab-btn active" onclick="switchDay(1)">Day 1</button>
+            <button class="tab-btn" onclick="switchDay(2)">Day 2</button>
+            <button class="tab-btn" onclick="switchDay(3)">Day 3</button>
+        </div>
+
+        <div id="day1" class="timeline-container active">
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-plane"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">09:30</div>
+                    <div class="timeline-title">抵達澎湖＋牽機車</div>
+                    <div class="timeline-desc">降落馬公機場，直奔車行拿租好的機車，準備開啟海島模式！</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-utensils"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">11:30</div>
+                    <div class="timeline-title">馬公市區美食搜刮</div>
+                    <div class="timeline-desc">必吃玉冠仙人掌冰、二信飯糰，先填飽肚子才能衝行程。</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-camera"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">14:00</div>
+                    <div class="timeline-title">北環熱門景點大連發</div>
+                    <div class="timeline-desc">打卡跨海大橋、吃易家仙人掌冰、探訪通梁古榕與二崁聚落拍網美照。</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-moon"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">19:00</div>
+                    <div class="timeline-title">夜釣小管體驗</div>
+                    <div class="timeline-desc">乘船出海，享受海風一邊釣小管。現殺小管沙拉、小管麵線吃到飽！</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="day2" class="timeline-container">
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-ship"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">08:00</div>
+                    <div class="timeline-title">搭船前往吉貝嶼</div>
+                    <div class="timeline-desc">從赤崁碼頭搭快艇出海，目的地是無敵水藍色的吉貝沙尾！</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-water"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">09:30</div>
+                    <div class="timeline-title">吉貝八合一水上活動</div>
+                    <div class="timeline-desc">香蕉船、水上摩托車、鴛鴦飛船玩到手軟，不限次數玩到爽。</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-fire"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">18:00</div>
+                    <div class="timeline-title">澎湖在地露天 BBQ 炭烤</div>
+                    <div class="timeline-desc">鮮蚵、肉片、海鮮無限量供應碳烤，大家喝點小酒打屁聊天最對味！</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="day3" class="timeline-container">
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-eye"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">06:00</div>
+                    <div class="timeline-title">奎壁山摩西分海</div>
+                    <div class="timeline-desc">早起熱血卡位！親眼見證海水分開、踏浪前進台版摩西分海絕景。</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">10:30</div>
+                    <div class="timeline-title">中央老街買伴手禮</div>
+                    <div class="timeline-desc">黑糖糕、干貝醬買爆，順便摸摸四眼井與造訪天后宮。</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-home"></i></div>
+                <div class="timeline-content">
+                    <div class="timeline-time">16:00</div>
+                    <div class="timeline-title">滿載回憶返航</div>
+                    <div class="timeline-desc">收拾行李前往機場/港口，澎湖下次見！</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="budget">
+        <div class="section-title">
+            <i class="fa-solid fa-chart-bar"></i>
+            <h2>預算花在哪？秒懂比較圖</h2>
+        </div>
+
+        <div class="chart-box">
+            <div class="chart-item">
+                <div class="chart-label"><span>🚗 交通支出 (船票/機票/租機車)</span></div>
+                <div class="progress-container">
+                    <div class="progress-bar bar-a" style="width: 35%">$1,600</div>
+                    <div class="progress-bar bar-b" style="width: 45%">$2,200</div>
+                    <div class="progress-bar bar-c" style="width: 20%">$3,800</div>
+                </div>
+            </div>
+
+            <div class="chart-item">
+                <div class="chart-label"><span>🏨 住宿費用 (兩晚總計)</span></div>
+                <div class="progress-container">
+                    <div class="progress-bar bar-a" style="width: 20%">$1,000</div>
+                    <div class="progress-bar bar-b" style="width: 35%">$2,400</div>
+                    <div class="progress-bar bar-c" style="width: 45%">$3,500</div>
+                </div>
+            </div>
+
+            <div class="chart-item">
+                <div class="chart-label"><span>🏄 水上活動 + 門票體驗</span></div>
+                <div class="progress-container">
+                    <div class="progress-bar bar-a" style="width: 25%">$1,100</div>
+                    <div class="progress-bar bar-b" style="width: 40%">$1,500</div>
+                    <div class="progress-bar bar-c" style="width: 35%">$1,700</div>
+                </div>
+            </div>
+
+            <div class="chart-item">
+                <div class="chart-label"><span>🍖 伙食餐飲</span></div>
+                <div class="progress-container">
+                    <div class="progress-bar bar-a" style="width: 25%">$800</div>
+                    <div class="progress-bar bar-b" style="width: 30%">$1,000</div>
+                    <div class="progress-bar bar-c" style="width: 45%">$1,500</div>
+                </div>
+            </div>
+
+            <div class="chart-legend">
+                <span><span class="legend-dot bar-a"></span>A 超省版</span>
+                <span><span class="legend-dot bar-b"></span>B CP版</span>
+                <span><span class="legend-dot bar-c"></span>C 豪華版</span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="nav-bar">
+        <a href="#home" class="nav-item active" onclick="activateNav(this)">
+            <i class="fa-solid fa-house"></i>
+            <span>首頁</span>
+        </a>
+        <a href="#plans" class="nav-item" onclick="activateNav(this)">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>選方案</span>
+        </a>
+        <a href="#itinerary" class="nav-item" onclick="activateNav(this)">
+            <i class="fa-solid fa-route"></i>
+            <span>看行程</span>
+        </a>
+        <a href="#budget" class="nav-item" onclick="activateNav(this)">
+            <i class="fa-solid fa-wallet"></i>
+            <span>比預算</span>
+        </a>
+    </nav>
+
+    <script>
+        // 初始化虛擬票數
+        const voteData = {
+            A: { love: 3, fire: 1, thumb: 4 },
+            B: { love: 12, fire: 15, thumb: 5 },
+            C: { love: 5, fire: 8, thumb: 2 }
+        };
+
+        // 渲染初始票數
+        function initVotes() {
+            for (let plan in voteData) {
+                for (let type in voteData[plan]) {
+                    document.getElementById(`vote-${plan}-${type}`).innerText = voteData[plan][type];
+                }
+            }
+        }
+
+        // 投票按鈕點擊事件
+        document.querySelectorAll('.vote-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const plan = this.parentElement.getAttribute('data-plan');
+                const type = this.getAttribute('data-type');
+                
+                if (this.classList.contains('voted')) {
+                    // 取消投票
+                    voteData[plan][type]--;
+                    this.classList.remove('voted');
+                } else {
+                    // 確認投票
+                    voteData[plan][type]++;
+                    this.classList.add('voted');
+                    
+                    // 加上震動或輕微放大動畫回饋
+                    this.style.transform = 'scale(1.2)';
+                    setTimeout(() => this.style.transform = 'none', 200);
+                }
+                
+                // 更新畫面數字
+                document.getElementById(`vote-${plan}-${type}`).innerText = voteData[plan][type];
+            });
+        });
+
+        // 行程天數切換
+        function switchDay(dayNum) {
+            // 切換按鈕樣式
+            document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+                if (index === dayNum - 1) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // 切換內容顯示
+            document.querySelectorAll('.timeline-container').forEach((timeline) => {
+                timeline.classList.remove('active');
+            });
+            document.getElementById(`day${dayNum}`).classList.add('active');
+        }
+
+        // 底部導覽列切換 active 狀態與平滑捲動
+        function activateNav(element) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            
+            const targetId = element.getAttribute('href');
+            document.querySelector(targetId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // 當使用者滾動時，自動將卡片Swiper正中間的卡片放大 (類似手機滑卡感)
+        const swiper = document.querySelector('.card-swiper');
+        swiper.addEventListener('scroll', () => {
+            const cards = document.querySelectorAll('.plan-card');
+            const swiperCenter = swiper.scrollLeft + (swiper.offsetWidth / 2);
+
+            cards.forEach(card => {
+                const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
+                if (Math.abs(swiperCenter - cardCenter) < 100) {
+                    card.classList.add('active-card');
+                } else {
+                    card.classList.remove('active-card');
+                }
+            });
+        });
+
+        // 頁面加載完成後初始化
+        window.onload = function() {
+            initVotes();
+        };
+    </script>
+</body>
+</html>
